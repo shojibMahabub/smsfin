@@ -1,0 +1,10 @@
+# optional
+# [ebl]
+# due_day = 15
+# [card_limits]
+# "EBL-0421" = 30000000
+
+# Monthly category budgets in Tk; alerts at 80% and 100% in the daily report
+# [budgets]
+# Food = 15000
+# Shopping = 10000

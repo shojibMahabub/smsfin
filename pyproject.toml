@@ -1,0 +1,16 @@
+[project]
+name = "smsfin"
+description = "Personal finance reports to Telegram from bank SMS and statement PDFs"
+version = "1.0.0"
+requires-python = ">=3.10"
+dependencies = ["requests", "tzdata", "pikepdf", "pdfplumber", "tomli; python_version<'3.11'",
+  "google-api-python-client", "google-auth-oauthlib", "google-genai"]
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+
+[project.scripts]
+smsfin = "smsfin.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest"]

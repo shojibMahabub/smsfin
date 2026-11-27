@@ -1,0 +1,15 @@
+Metadata-Version: 2.4
+Name: smsfin
+Version: 1.0.0
+Summary: Personal finance reports to Telegram from bank SMS and statement PDFs
+Requires-Python: >=3.10
+Requires-Dist: requests
+Requires-Dist: tzdata
+Requires-Dist: pikepdf
+Requires-Dist: pdfplumber
+Requires-Dist: tomli; python_version < "3.11"
+Requires-Dist: google-api-python-client
+Requires-Dist: google-auth-oauthlib
+Requires-Dist: google-genai
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"

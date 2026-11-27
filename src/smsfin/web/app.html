@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMS Fin</title>
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#1b2130;--mute:#667085;--line:#e6e8f0;--acc:#4f46e5;--accsoft:#eef0ff;--ok:#12a150;--warn:#d97706;--bad:#dc2626;--chip:#eef0f6}
+@media(prefers-color-scheme:dark){:root{--bg:#0e111d;--card:#171b2c;--ink:#eceefb;--mute:#9aa3b8;--line:#252a40;--acc:#8b93ff;--accsoft:#222850;--chip:#20253b;--ok:#34d27b;--bad:#f87171}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 12px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}.sub{color:var(--mute);font-size:12.5px}
+.icon{border:1px solid var(--line);background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:12px;font-size:17px;cursor:pointer}
+.icon:disabled{opacity:.5}
+.status{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px 14px;font:inherit;cursor:pointer}
+.status .dot{width:10px;height:10px;border-radius:50%;flex:none}.status .hl{font-weight:600;flex:1}.status .chev{color:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.items{border:1px solid var(--line);border-top:0;background:var(--card);border-radius:0 0 14px 14px;margin-top:-10px;padding:16px 14px 8px}
+.items div{display:flex;gap:9px;padding:6px 0;font-size:14px;border-top:1px solid var(--line)}.items div:first-child{border-top:0}
+.items .older{color:var(--mute);font-size:13px}
+.seg{display:flex;gap:4px;background:var(--chip);padding:4px;border-radius:13px;margin:14px 0 10px;overflow-x:auto}
+.seg button{flex:1 0 auto;border:0;background:transparent;color:var(--mute);padding:8px 12px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(20,25,50,.12)}
+.custom{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--card);border-radius:14px;padding:12px 13px;min-width:0}
+.kpi .l{font-size:12.5px;color:var(--mute)}.kpi .v{font-size:clamp(17px,4.6vw,24px);font-weight:700;margin:2px 0;white-space:nowrap}
+.kpi .d{font-size:12px;color:var(--mute)}.good{color:var(--ok)}.badc{color:var(--bad)}
+.tools{display:flex;gap:8px;margin:14px 0 8px}.tools input[type=search]{flex:1;min-width:0}
+input,select{padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.btn2{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:11px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn2.on{border-color:var(--acc);color:var(--acc);background:var(--accsoft)}
+.fpanel{background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.flab{font-size:12.5px;color:var(--mute);width:64px;flex:none}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:5px 12px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:14px 0 4px}
+.tabs button{border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:10px 2px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.day{display:flex;justify-content:space-between;align-items:baseline;padding:16px 4px 6px;font-size:13px;color:var(--mute);font-weight:600}
+.list{background:var(--card);border-radius:14px;overflow:hidden}
+.tx{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.tx:first-child{border-top:0}.tx:hover{background:var(--accsoft)}
+.av{width:38px;height:38px;border-radius:12px;background:var(--accsoft);color:var(--acc);display:grid;place-items:center;font-weight:700;flex:none}
+.av.in{background:rgba(18,161,80,.14);color:var(--ok)}
+.mid{flex:1;min-width:0}.mid b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mid span{display:block;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amt{font-weight:700;white-space:nowrap;text-align:right}.amt.in{color:var(--ok)}.amt.out{color:var(--bad)}.amt.tr{color:var(--mute)}
+.det{background:var(--accsoft);padding:12px 14px;font-size:13px;border-top:1px solid var(--line)}
+pre.sms{white-space:pre-wrap;margin:8px 0 0;padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font:13px/1.4 ui-monospace,Consolas,monospace}
+.ced{margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ced select{padding:6px 9px;font-size:13px}.cmsg{color:var(--mute)}
+.empty{text-align:center;padding:36px 16px;color:var(--mute)}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.grid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:12px}@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:span 2}}
+.card{background:var(--card);border-radius:14px;padding:15px 16px;min-width:0}.card h2{font-size:13px;margin:0 0 10px;color:var(--mute);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;margin:10px 0 4px}.row b{white-space:nowrap}.row.click{cursor:pointer}
+.bar{height:7px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+.badge{border-radius:20px;padding:1px 9px;font-size:12px;background:var(--line)}
+svg text{fill:var(--mute);font-size:10px}.more{display:block;margin:12px auto}
+</style></head><body><div class="wrap">
+<header><div><h1>SMS Fin</h1><div class="sub" id="status"></div></div><button class="icon" id="refresh" title="Fetch the latest SMS and statements" aria-label="Refresh">⟳</button></header>
+<div id="top"></div>
+<div id="main"></div></div>
+<script>
+/*FUNCS*/
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tk=n=>n==null?'n/a':'৳ '+Math.round(n).toLocaleString('en-IN');
+const OPEN=new Set();let D=null,PRESETS=datePresets(new Date()),TAB='tx',SHOWF=false,SHOWS=false,CUSTOM=false;
+let F={preset:'this-month',from:PRESETS[0].from,to:PRESETS[0].to,accounts:[],categories:[],types:[],q:''},LIMIT=60;
+const toggle=(arr,v)=>{const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1)};
+const chip=(label,on,attr)=>`<button class="chip${on?' on':''}" ${attr}>${esc(label)}</button>`;
+const SHOWN=['this-month','last-month','last-90','ytd','all'];
+function shiftRange(from,to){const a=new Date(from+'T00:00'),b=new Date(to+'T00:00'),n=Math.round((b-a)/864e5)+1,iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const pe=new Date(a);pe.setDate(pe.getDate()-1);const ps=new Date(pe);ps.setDate(ps.getDate()-(n-1));return{from:iso(ps),to:iso(pe)}}
+function isIn(r){return r.type==='income'||(r.type==='transfer'&&r.dir>0)}
+function catEditor(r){const opts=(D.all_categories||[]).map(c=>`<option${c===r.cat_now?' selected':''}>${esc(c)}</option>`).join('');
+ return `<div class="ced" data-k="${r._k}"><b>Category</b> <select class="csel">${opts}<option value="__new">New category…</option></select>
+ <select class="cscope"><option value="txn">this transaction only</option><option value="amount">same merchant + same amount</option><option value="merchant">every transaction from this merchant</option></select>
+ <button class="chip csave">Save</button> <span class="cmsg"></span></div>`}
+async function saveCat(box){const r=D.txns[+box.dataset.k];let c=box.querySelector('.csel').value;
+ if(c==='__new'){c=(prompt('New category name')||'').trim();if(!c)return}
+ const msg=box.querySelector('.cmsg');msg.textContent='saving…';
+ try{const x=await fetch('/api/category',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:box.querySelector('.cscope').value,category:c,merchant:r.merchant,raw_ts:r.raw_ts,paisa:r.paisa})});
+  if(!x.ok)throw 0;msg.textContent='saved';await load()}catch(e){msg.textContent='could not save'}}
+function kpi(l,v,p,goodUp,sign){let d='&nbsp;';if(p!=null&&p>0){const c=(v-p)/p*100,up=c>=0;d=`<span class="${up===goodUp?'good':'badc'}">${up?'▲':'▼'} ${Math.abs(c).toFixed(0)}% vs before</span>`}
+ return `<div class="kpi"><div class="l">${l}</div><div class="v ${sign&&v<0?'badc':''}">${v<0?'−':''}${tk(Math.abs(v))}</div><div class="d">${d}</div></div>`}
+function drawTop(){
+ const st=statusSummary(D.health,D.alerts,D.gaps,new Date());
+ let h=`<button class="status" id="stbtn"><span class="dot ${st.level}"></span><span class="hl">${esc(st.headline)}</span><span class="chev">${SHOWS?'▲':'▼'}</span></button>`;
+ if(SHOWS)h+=`<div class="items">${st.items.map(i=>`<div><span>${i.level==='bad'?'🔴':i.level==='warn'?'🟠':'🔔'}</span><span>${esc(i.text)}</span></div>`).join('')||'<div>Nothing needs your attention.</div>'}${st.older.length?`<div class="older"><span>🕳️</span><span>${st.older.length} older gap${st.older.length>1?'s':''} in your SMS history (before the last 45 days)</span></div>`:''}</div>`;
+ const pr=PRESETS.filter(p=>SHOWN.includes(p.id));
+ h+=`<div class="seg">${pr.map(p=>`<button class="${F.preset===p.id&&!CUSTOM?'on':''}" data-p="${p.id}">${esc(p.label)}</button>`).join('')}<button class="${CUSTOM?'on':''}" id="cust">Custom</button></div>`;
+ if(CUSTOM)h+=`<div class="custom"><input type="date" id="from" value="${F.from||''}"> <span class="sub">to</span> <input type="date" id="to" value="${F.to||''}"></div>`;
+ $('#top').innerHTML=h;
+ $('#stbtn').onclick=()=>{SHOWS=!SHOWS;drawTop()};
+ $('#cust').onclick=()=>{CUSTOM=!CUSTOM;if(!CUSTOM){const p=PRESETS.find(x=>x.id===F.preset)||PRESETS[0];F.from=p.from;F.to=p.to}draw()};
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRESETS.find(x=>x.id===b.dataset.p);F.preset=p.id;F.from=p.from;F.to=p.to;CUSTOM=false;draw()});
+ if(CUSTOM){$('#from').onchange=e=>{F.from=e.target.value||null;F.preset='';draw()};$('#to').onchange=e=>{F.to=e.target.value||null;F.preset='';draw()}}
+}
+function nFilters(){return F.accounts.length+F.categories.length+F.types.length}
+function filterPanel(){
+ return `<div class="fpanel"><div class="frow"><span class="flab">Show</span>${[['spend','Spent'],['income','Received'],['transfer','Transfers']].map(([t,l])=>chip(l,F.types.includes(t),`data-t="${t}"`)).join('')}</div>
+ <div class="frow"><span class="flab">Account</span>${D.accounts.map(a=>chip(acctName(a),F.accounts.includes(a),`data-a="${esc(a)}"`)).join('')}</div>
+ <div class="frow"><span class="flab">Category</span>${D.categories.map(c=>chip(c,F.categories.includes(c),`data-c="${esc(c)}"`)).join('')}</div>
+ ${nFilters()?'<div class="frow"><button class="chip" id="clear">Clear all filters</button></div>':''}</div>`}
+function txRow(r){
+ const inn=isIn(r),cls=inn?'in':r.type==='transfer'?'tr':'out',sub=[r.type==='spend'?r.category:r.type==='transfer'?'Transfer':'Income',acctName(r.account)].filter(Boolean).join(' · ');
+ let h=`<div class="tx" data-k="${r._k}"><div class="av ${inn?'in':''}">${esc((r.merchant||'?').trim().charAt(0).toUpperCase())}</div><div class="mid"><b>${esc(r.merchant)}</b><span>${esc([sub,r.sms?'✉ SMS':'',r.ts.slice(11)==='00:00'?'':r.ts.slice(11)].filter(Boolean).join(' · '))}</span></div><div class="amt ${cls}">${inn?'+':'−'}${tk(r.amount)}</div></div>`;
+ if(OPEN.has(r._k))h+=`<div class="det">${r.editable?catEditor(r):''}${r.sms?`<b>${esc(r.sms.sender)}</b> · received ${esc(r.sms.ts)}<pre class="sms">${esc(r.sms.body)}</pre>`:r.source==='pdf'?'From your bank statement PDF (no SMS matched).':'Original SMS text was not saved for this older record. Press ⟳ once to fill it in.'}</div>`;
+ return h}
+function drawTx(sel){
+ let h=`<div class="tools"><input type="search" id="q" placeholder="Search shop, person or account" value="${esc(F.q)}"><button class="btn2${SHOWF||nFilters()?' on':''}" id="fbtn">Filters${nFilters()?' ('+nFilters()+')':''}</button></div>${SHOWF?filterPanel():''}`;
+ const rows=sel.slice().sort((x,y)=>x.ts<y.ts?1:x.ts>y.ts?-1:0);
+ if(!rows.length)return h+`<div class="empty"><b>Nothing to show</b>No transactions match this period and these filters.<br><br><button class="btn2" id="reset">Show everything</button></div>`;
+ const gs=groupByDay(rows.slice(0,LIMIT),new Date());
+ h+=gs.map(g=>`<div class="day"><span>${esc(g.label)}</span><span>${g.net?(g.net>0?'+':'−')+tk(Math.abs(g.net)):''}</span></div><div class="list">${g.rows.map(txRow).join('')}</div>`).join('');
+ if(rows.length>LIMIT)h+=`<button class="btn2 more" id="more">Show ${Math.min(100,rows.length-LIMIT)} more (${rows.length-LIMIT} left)</button>`;
+ return h}
+function drawInsights(sel,a){
+ const ms=aggregate(applyFilters(D.txns,{...F,from:null,to:null})).byMonth.slice(-12),mx=Math.max(1,...ms.map(m=>Math.max(m.spent,m.received))),W=620,H=170,bw=W/Math.max(1,ms.length);
+ let svg=`<svg viewBox="0 0 ${W} ${H+22}" width="100%" role="img" aria-label="Money out and in by month">`;
+ ms.forEach((m,i)=>{const hs=m.spent/mx*H,hr=m.received/mx*H,x=i*bw,inr=F.from&&m.m>=F.from.slice(0,7)&&(!F.to||m.m<=F.to.slice(0,7));
+  svg+=`<g opacity="${!F.from||inr?1:.35}"><title>${esc(m.m)}: spent ${tk(m.spent)}, received ${tk(m.received)}</title><rect x="${x+bw*.12}" y="${H-hs}" width="${bw*.34}" height="${hs}" rx="3" fill="#6366f1"/><rect x="${x+bw*.5}" y="${H-hr}" width="${bw*.34}" height="${hr}" rx="3" fill="#16a34a" opacity=".8"/><text x="${x+bw/2}" y="${H+14}" text-anchor="middle">${esc(m.m.slice(2))}</text></g>`});
+ const cm=Math.max(1,...a.byCategory.map(c=>c.value)),am=Math.max(1,...a.byAccount.map(x=>x.spent)),today=new Date(new Date().toDateString());
+ let h=`<div class="grid"><div class="card wide"><h2>Money out <span style="color:#6366f1">■</span> and money in <span style="color:#16a34a">■</span>, month by month</h2>${svg}</svg></div>
+ <div class="card"><h2>Where the money went (tap to filter)</h2>${a.byCategory.map(c=>`<div class="row click" data-cc="${esc(c.name)}"><span>${esc(c.name)}</span><b>${tk(c.value)}</b></div><div class="bar"><i style="width:${c.value/cm*100}%;background:var(--acc)"></i></div>`).join('')||'<div class="sub">No spending in this period</div>'}</div>
+ <div class="card"><h2>Biggest shops and payees</h2>${a.topMerchants.map(m=>`<div class="row"><span>${esc(m.name)} <span class="sub">×${m.count}</span></span><b>${tk(m.value)}</b></div>`).join('')||'<div class="sub">–</div>'}</div>
+ <div class="card"><h2>Spending by account (tap to filter)</h2>${a.byAccount.map(x=>`<div class="row click" data-ca="${esc(x.name)}"><span>${esc(acctName(x.name))}</span><b>${tk(x.spent)}</b></div><div class="bar"><i style="width:${x.spent/am*100}%;background:var(--acc)"></i></div>`).join('')||'<div class="sub">–</div>'}</div>
+ <div class="card"><h2>Credit card limits</h2>${(D.cards||[]).map(c=>{const p=c.usedPct,col=p==null?'var(--mute)':p<50?'var(--ok)':p<80?'var(--warn)':'var(--bad)';
+  return `<div class="row"><span>${esc(acctName(c.account))}</span><span>${p==null?'limit unknown':p+'% used'} · ${tk(c.available)} left</span></div><div class="bar"><i style="width:${p==null?0:Math.min(100,p)}%;background:${col}"></i></div>`}).join('')||'<div class="sub">No card data</div>'}</div>
+ <div class="card"><h2>Bills coming up</h2>${(D.dues||[]).map(d=>{const n=Math.round((new Date(d.date+'T00:00')-today)/864e5);
+  return `<div class="row"><span>${esc(acctName(d.account))}<br><span class="sub">${esc(d.date)} · minimum ${tk(d.min)}</span></span><span><b>${tk(d.amount)}</b> <span class="badge">${n<=0?'today':'in '+n+' d'}</span></span></div>`}).join('')||'<div class="sub">Nothing due soon</div>'}</div></div>`;
+ return h}
+function drawBody(){
+ const sel=applyFilters(D.txns,F),a=aggregate(sel);
+ let prev=null;if(F.from&&F.to){const r=shiftRange(F.from,F.to);prev=aggregate(applyFilters(D.txns,{...F,from:r.from,to:r.to}))}
+ let h=`<div class="kpis">${kpi('Money out',a.spent,prev&&prev.spent,false)+kpi('Money in',a.received,prev&&prev.received,true)+kpi('Left over',a.received-a.spent,prev&&(prev.received-prev.spent),true,true)}</div>
+ <div class="tabs"><button class="${TAB==='tx'?'on':''}" data-tab="tx">Transactions (${sel.length})</button><button class="${TAB==='in'?'on':''}" data-tab="in">Insights</button></div>`;
+ h+=TAB==='tx'?drawTx(sel):drawInsights(sel,a);
+ $('#main').innerHTML=h;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;drawBody()});
+ document.querySelectorAll('[data-cc]').forEach(e=>e.onclick=()=>{toggle(F.categories,e.dataset.cc);TAB='tx';draw()});
+ document.querySelectorAll('[data-ca]').forEach(e=>e.onclick=()=>{toggle(F.accounts,e.dataset.ca);TAB='tx';draw()});
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{toggle(F.types,b.dataset.t);draw()});
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{toggle(F.accounts,b.dataset.a);draw()});
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{toggle(F.categories,b.dataset.c);draw()});
+ const q=$('#q');if(q)q.oninput=e=>{F.q=e.target.value;LIMIT=60;const p=e.target.selectionStart;drawBody();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+ const fb=$('#fbtn');if(fb)fb.onclick=()=>{SHOWF=!SHOWF;drawBody()};
+ const cl=$('#clear');if(cl)cl.onclick=()=>{F.accounts=[];F.categories=[];F.types=[];F.q='';draw()};
+ const rs=$('#reset');if(rs)rs.onclick=()=>{F.accounts=[];F.categories=[];F.types=[];F.q='';const p=PRESETS.find(x=>x.id==='all')||PRESETS[0];F.preset=p.id;F.from=p.from;F.to=p.to;CUSTOM=false;draw()};
+ document.querySelectorAll('.csave').forEach(b=>b.onclick=e=>{e.stopPropagation();saveCat(b.closest('.ced'))});
+ document.querySelectorAll('.ced').forEach(b=>b.onclick=e=>e.stopPropagation());
+ document.querySelectorAll('.tx').forEach(e=>e.onclick=()=>{const k=+e.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);drawBody()});
+ const m=$('#more');if(m)m.onclick=()=>{LIMIT+=100;drawBody()};
+}
+function draw(){LIMIT=60;drawTop();drawBody()}
+async function load(){try{const r=await fetch('/api/data',{cache:'no-store'});D=await r.json();D.txns.forEach((t,i)=>t._k=i);$('#status').textContent=D.status+' · '+D.generated;draw()}catch(e){$('#status').textContent='Cannot reach the app. Is dashboard.bat still running?'}}
+$('#refresh').onclick=async()=>{const b=$('#refresh');b.disabled=true;$('#status').textContent='Getting the latest data…';try{await fetch('/api/refresh',{method:'POST'})}catch(e){}b.disabled=false;load()};
+load();setInterval(()=>{if(document.visibilityState==='visible'&&!document.activeElement.matches('input,select'))load()},60000);
+</script></body></html>

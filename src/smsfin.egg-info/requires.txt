@@ -1,0 +1,13 @@
+requests
+tzdata
+pikepdf
+pdfplumber
+google-api-python-client
+google-auth-oauthlib
+google-genai
+
+[:python_version < "3.11"]
+tomli
+
+[dev]
+pytest
